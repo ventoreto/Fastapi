@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Curso FastAPI - Módulos 0 & 1</title>
+    <style>
+        :root {
+            --primary: #009688;
+            --primary-dark: #00796b;
+            --secondary: #ff5722;
+            --bg: #fafafa;
+            --card: #ffffff;
+            --text: #212121;
+            --text-secondary: #757575;
+            --border: #e0e0e0;
+            --code-bg: #263238;
+            --code-text: #aed581;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --info: #2196f3;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Header fijo */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1.5rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        /* Navegación móvil */
+        .nav-toggle {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            width: 56px;
+            height: 56px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 12px rgba(255,87,34,0.4);
+            z-index: 1000;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-menu {
+            position: fixed;
+            bottom: 5rem;
+            right: 1.5rem;
+            background: var(--card);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            padding: 1rem;
+            width: 280px;
+            max-height: 60vh;
+            overflow-y: auto;
+            transform: scale(0);
+            transform-origin: bottom right;
+            transition: transform 0.3s ease;
+            z-index: 999;
+        }
+        
+        .nav-menu.active {
+            transform: scale(1);
+        }
+        
+        .nav-menu h3 {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .nav-menu a {
+            display: block;
+            padding: 0.75rem;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .nav-menu a:hover, .nav-menu a:active {
+            background: var(--bg);
+            color: var(--primary);
+        }
+        
+        /* Contenido principal */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        /* Cards de sección */
+        .section-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .section-card.warning {
+            border-left-color: var(--warning);
+        }
+        
+        .section-card.info {
+            border-left-color: var(--info);
+        }
+        
+        .section-card.success {
+            border-left-color: var(--success);
+        }
+        
+        h2 {
+            font-size: 1.4rem;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        h3 {
+            font-size: 1.2rem;
+            color: var(--text);
+            margin: 1.5rem 0 0.75rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        h4 {
+            font-size: 1.05rem;
+            color: var(--primary);
+            margin: 1.25rem 0 0.5rem 0;
+        }
+        
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Tablas responsive */
+        .table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 1rem 0;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            min-width: 600px;
+        }
+        
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 0.875rem;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 0.875rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--card);
+        }
+        
+        tr:nth-child(even) td {
+            background: #f5f5f5;
+        }
+        
+        /* Código */
+        .code-block {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 1rem;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin: 1rem 0;
+            position: relative;
+        }
+        
+        .code-block .comment {
+            color: #546e7a;
+        }
+        
+        .code-block .keyword {
+            color: #c792ea;
+        }
+        
+        .code-block .string {
+            color: #c3e88d;
+        }
+        
+        .code-block .function {
+            color: #82aaff;
+        }
+        
+        .inline-code {
+            background: #eceff1;
+            color: #d32f2f;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge-primary {
+            background: #e0f2f1;
+            color: var(--primary-dark);
+        }
+        
+        .badge-warning {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        
+        .badge-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        /* Listas */
+        ul, ol {
+            margin: 1rem 0 1rem 1.5rem;
+        }
+        
+        li {
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Destacados */
+        .highlight-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 4px solid var(--info);
+            padding: 1rem;
+            border-radius: 0 12px 12px 0;
+            margin: 1rem 0;
+        }
+        
+        .analogy-box {
+            background: #fff8e1;
+            border-left: 4px solid var(--warning);
+            padding: 1rem;
+            border-radius: 0 12px 12px 0;
+            margin: 1rem 0;
+            font-style: italic;
+        }
+        
+        .danger-box {
+            background: #ffebee;
+            border-left: 4px solid #c62828;
+            padding: 1rem;
+            border-radius: 0 12px 12px 0;
+            margin: 1rem 0;
+        }
+        
+        /* Pasos numerados */
+        .step {
+            display: flex;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            align-items: flex-start;
+        }
+        
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        /* Grid de 2 columnas en móvil */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        @media (min-width: 640px) {
+            .grid-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        /* Comparación antes/después */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        @media (min-width: 640px) {
+            .comparison {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .comparison-box {
+            padding: 1rem;
+            border-radius: 12px;
+        }
+        
+        .comparison-box.before {
+            background: #ffebee;
+            border: 2px solid #ef5350;
+        }
+        
+        .comparison-box.after {
+            background: #e8f5e9;
+            border: 2px solid #66bb6a;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 2rem;
+        }
+        
+        /* Utilidades */
+        .text-center { text-align: center; }
+        .mt-2 { margin-top: 2rem; }
+        .mb-2 { margin-bottom: 2rem; }
+        
+        /* Scroll suave */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-card {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <h1>🚀 FastAPI: De Cero a Experto</h1>
+        <p>Módulos 0 & 1 - Preparación y Primeros Pasos</p>
+    </header>
+
+    <!-- Botón de navegación -->
+    <button class="nav-toggle" onclick="toggleNav()">☰</button>
+    
+    <!-- Menú de navegación -->
+    <nav class="nav-menu" id="navMenu">
+        <h3>📚 Contenido</h3>
+        <a href="#modulo0" onclick="toggleNav()">Módulo 0: Entorno</a>
+        <a href="#paso1" onclick="toggleNav()">→ Paso 1: Dependencias</a>
+        <a href="#paso2" onclick="toggleNav()">→ Paso 2: Estructura</a>
+        <a href="#paso3" onclick="toggleNav()">→ Paso 3: Instalación</a>
+        <a href="#paso4" onclick="toggleNav()">→ Paso 4: Carpetas</a>
+        <a href="#modulo1" onclick="toggleNav()">Módulo 1: Primeros Pasos</a>
+        <a href="#conceptos" onclick="toggleNav()">→ Conceptos Clave</a>
+        <a href="#codigo" onclick="toggleNav()">→ Código Detallado</a>
+        <a href="#ejecucion" onclick="toggleNav()">→ Ejecución</a>
+        <a href="#testing" onclick="toggleNav()">→ Testing</a>
+    </nav>
+
+    <div class="container">
+
+        <!-- MÓDULO 0 -->
+        <section id="modulo0" class="section-card">
+            <h2>📦 Módulo 0: Preparación del Entorno</h2>
+            <p>Configuración completa de tu sistema Debian para desarrollar con FastAPI.</p>
+            
+            <div class="highlight-box">
+                <strong>Objetivo:</strong> Tener un entorno aislado y funcional para desarrollar APIs con Python.
+            </div>
+        </section>
+
+        <!-- PASO 1 -->
+        <section id="paso1" class="section-card">
+            <h2><span class="badge badge-primary">Paso 1</span> Instalar Dependencias del Sistema</h2>
+            
+            <div class="code-block">
+<span class="comment"># Actualizar sistema</span>
+sudo apt update && sudo apt upgrade -y
+
+<span class="comment"># Instalar Python</span>
+sudo apt install python3 python3-pip python3-venv -y
+
+<span class="comment"># Verificar versión</span>
+python3 --version</div>
+
+            <h3>🔍 Desglose Detallado</h3>
+            
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Comando</th>
+                        <th>Significado</th>
+                        <th>Detalle Técnico</th>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">sudo</span></td>
+                        <td>Super User DO</td>
+                        <td>Ejecuta con privilegios root. Necesario para modificar el sistema.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">apt</span></td>
+                        <td>Advanced Package Tool</td>
+                        <td>Gestor de paquetes de Debian. Administra software del sistema.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">update</span></td>
+                        <td>Actualizar catálogo</td>
+                        <td>Refresca la lista de paquetes disponibles desde repositorios.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">&&</span></td>
+                        <td>Operador AND</td>
+                        <td>Ejecuta el segundo comando SOLO si el primero tuvo éxito.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">upgrade</span></td>
+                        <td>Actualizar paquetes</td>
+                        <td>Instala versiones nuevas de paquetes existentes.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">-y</span></td>
+                        <td>Yes automático</td>
+                        <td>Responde "sí" a confirmaciones sin detener el proceso.</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="analogy-box">
+                <strong>Analogía:</strong> <code>apt update</code> es como actualizar el catálogo de una tienda (ver qué hay nuevo). <code>apt upgrade</code> es como comprar las versiones nuevas de lo que ya tienes.
+            </div>
+
+            <h3>📋 Paquetes Python Instalados</h3>
+            
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Paquete</th>
+                        <th>Función</th>
+                        <th>Uso en FastAPI</th>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">python3</span></td>
+                        <td>Intérprete Python v3</td>
+                        <td>Ejecuta tu código FastAPI</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">python3-pip</span></td>
+                        <td>Pip Installs Packages</td>
+                        <td>Instalar FastAPI, Uvicorn, dependencias</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">python3-venv</span></td>
+                        <td>Virtual Environment</td>
+                        <td>Crear entornos aislados para proyectos</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="highlight-box">
+                <strong>¿Por qué separados?</strong> En Debian, Python se divide en componentes modulares por filosofía de "solo lo necesario". No viene todo incluido por defecto.
+            </div>
+        </section>
+
+        <!-- PASO 2 -->
+        <section id="paso2" class="section-card">
+            <h2><span class="badge badge-primary">Paso 2</span> Crear Estructura del Proyecto</h2>
+            
+            <div class="code-block">
+<span class="comment"># Crear carpeta del curso</span>
+mkdir ~/fastapi-curso && cd ~/fastapi-curso
+
+<span class="comment"># Crear entorno virtual</span>
+python3 -m venv venv
+
+<span class="comment"># Activar entorno virtual</span>
+source venv/bin/activate</div>
+
+            <h3>🔍 Desglose de Comandos</h3>
+            
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Elemento</th>
+                        <th>Significado</th>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">mkdir</span></td>
+                        <td><strong>MaKe DIRectory</strong> - Crea una carpeta</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">~</span></td>
+                        <td><strong>Tilde</strong> - Atajo a tu carpeta home (<code>/home/tu-usuario/</code>)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">cd</span></td>
+                        <td><strong>Change Directory</strong> - Moverse entre carpetas</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">python3 -m venv</span></td>
+                        <td>Ejecuta el módulo <code>venv</code> para crear entorno virtual</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">source</span></td>
+                        <td>Ejecuta script en el shell actual (no en subshell)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h3>🤔 ¿Qué es un Entorno Virtual?</h3>
+            
+            <div class="danger-box">
+                <strong>El Problema:</strong> Python instala paquetes globalmente por defecto. Si tienes:
+                <ul>
+                    <li>Proyecto A necesita FastAPI 0.100</li>
+                    <li>Proyecto B necesita FastAPI 0.95</li>
+                </ul>
+                <strong>¡Conflicto!</strong> No pueden coexistir globalmente.
+            </div>
+
+            <div class="highlight-box">
+                <strong>La Solución:</strong> Un entorno virtual es una <strong>carpeta autocontenida</strong> con:
+                <ul>
+                    <li>Su propia copia del intérprete Python</li>
+                    <li>Su propia carpeta <code>lib/</code> para paquetes</li>
+                    <li>Su propio <code>bin/</code> para ejecutables</li>
+                    <li><strong>Aislado completamente</strong> del sistema</li>
+                </ul>
+            </div>
+
+            <div class="analogy-box">
+                <strong>Analogía:</strong> Es como tener apartamentos separados en vez de vivir todos en una casa compartida. Cada proyecto tiene "su propio espacio" sin interferir con otros.
+            </div>
+
+            <h3>✨ Cambios al Activar el Entorno</h3>
+            
+            <div class="comparison">
+                <div class="comparison-box before">
+                    <h4>❌ Antes de activar</h4>
+                    <ul>
+                        <li><code>which python3</code> → <code>/usr/bin/python3</code></li>
+                        <li>pip instala en <code>/usr/local/lib/</code> (¡sistema!)</li>
+                    </ul>
+                </div>
+                <div class="comparison-box after">
+                    <h4>✅ Después de activar</h4>
+                    <ul>
+                        <li><code>which python3</code> → <code>~/fastapi-curso/venv/bin/python3</code></li>
+                        <li>pip instala en <code>~/fastapi-curso/venv/lib/</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Indicador Visual:</strong> Tu prompt cambia de <code>usuario@debian:~$</code> a <code>(venv) usuario@debian:~/fastapi-curso$</code>. El <code>(venv)</code> al inicio confirma que está activo.
+            </div>
+        </section>
+
+        <!-- PASO 3 -->
+        <section id="paso3" class="section-card">
+            <h2><span class="badge badge-primary">Paso 3</span> Instalar FastAPI y Uvicorn</h2>
+            
+            <div class="code-block">
+<span class="comment"># Instalar dependencias principales</span>
+pip install fastapi uvicorn[standard]
+
+<span class="comment"># Crear archivo de requerimientos</span>
+pip freeze > requirements.txt</div>
+
+            <h3>📦 Desglose de Paquetes</h3>
+            
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Paquete</th>
+                        <th>Qué es</th>
+                        <th>Función Específica</th>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">pip</span></td>
+                        <td>Pip Installs Packages</td>
+                        <td>Gestor de paquetes de Python</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">fastapi</span></td>
+                        <td>Framework web moderno</td>
+                        <td>Decoradores <code>@app.get()</code>, validación automática, docs</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">uvicorn</span></td>
+                        <td>Servidor ASGI</td>
+                        <td>Ejecuta tu aplicación, maneja HTTP</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">[standard]</span></td>
+                        <td>Extras opcionales</td>
+                        <td><code>uvloop</code> (más rápido), <code>httptools</code>, websockets</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h3>🌐 ¿Qué es ASGI?</h3>
+            
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Sigla</th>
+                        <th>Nombre</th>
+                        <th>Características</th>
+                    </tr>
+                    <tr>
+                        <td><strong>WSGI</strong></td>
+                        <td>Web Server Gateway Interface</td>
+                        <td>Estándar antiguo, síncrono, un request a la vez por worker</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ASGI</strong></td>
+                        <td>Asynchronous Server Gateway Interface</td>
+                        <td>Estándar moderno, asíncrono, múltiples requests concurrentes</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="comparison">
+                <div class="comparison-box before">
+                    <h4>🐌 WSGI (Flask/Django antiguo)</h4>
+                    <p>Como un cajero que atiende a una persona a la vez. Si alguien tarda, los demás esperan.</p>
+                </div>
+                <div class="comparison-box after">
+                    <h4>⚡ ASGI (FastAPI)</h4>
+                    <p>Como un cajero que toma pedidos de muchos, y mientras espera la respuesta de uno, atiende a otro.</p>
+                </div>
+            </div>
+
+            <h3>🚀 Por qué Uvicorn es Rápido</h3>
+            <ul>
+                <li><strong>asyncio:</strong> Programación asíncrona nativa de Python</li>
+                <li><strong>uvloop:</strong> Reemplazo en C de asyncio, ultra-rápido</li>
+                <li><strong>httptools:</strong> Parser HTTP escrito en C</li>
+            </ul>
+
+            <h3>📝 Archivo requirements.txt</h3>
+            <div class="code-block">
+<span class="comment"># Ejemplo de contenido generado:</span>
+fastapi==0.104.1
+uvicorn==0.24.0
+pydantic==2.5.0
+starlette==0.27.0</div>
+
+            <div class="highlight-box">
+                <strong>Propósito:</strong> Si alguien clona tu proyecto, ejecuta <code>pip install -r requirements.txt</code> y obtiene exactamente las mismas versiones, evitando "funciona en mi máquina".
+            </div>
+        </section>
+
+        <!-- PASO 4 -->
+        <section id="paso4" class="section-card">
+            <h2><span class="badge badge-primary">Paso 4</span> Estructura de Carpetas</h2>
+            
+            <div class="code-block">
+<span class="comment"># Crear estructura completa</span>
+mkdir -p app/{routers,models,schemas,services,utils}
+touch app/__init__.py app/main.py</div>
+
+            <h3>🔍 Explicación de Comandos</h3>
+            
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Comando</th>
+                        <th>Significado</th>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">mkdir -p</span></td>
+                        <td>Crea directorios padre si no existen. No da error si ya existen.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">{routers,models,...}</span></td>
+                        <td><strong>Brace expansion</strong> de bash - expande a múltiples rutas</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">touch</span></td>
+                        <td>Crea archivo vacío o actualiza timestamp</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">__init__.py</span></td>
+                        <td>Convierte carpeta en <strong>paquete Python</strong> importable</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h3>📁 Estructura Final</h3>
+            <div class="code-block">
+fastapi-curso/
+├── venv/                    <span class="comment"># Entorno virtual (NO subir a git)</span>
+├── app/                     <span class="comment"># Paquete principal</span>
+│   ├── __init__.py         <span class="comment"># Convierte "app" en paquete</span>
+│   ├── main.py             <span class="comment"># Punto de entrada</span>
+│   ├── routers/            <span class="comment"># Endpoints por recurso</span>
+│   ├── models/             <span class="comment"># Modelos de base de datos</span>
+│   ├── schemas/            <span class="comment"># Modelos Pydantic</span>
+│   ├── services/           <span class="comment"># Lógica de negocio</span>
+│   └── utils/              <span class="comment"># Funciones auxiliares</span>
+└── requirements.txt        <span class="comment"># Dependencias</span></div>
+
+            <h3>🎯 Propósito de Cada Carpeta</h3>
+            
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Carpeta</th>
+                        <th>Propósito</th>
+                        <th>Analogía</th>
+                    </tr>
+                    <tr>
+                        <td><code>routers/</code></td>
+                        <td>Define rutas URL y qué función maneja cada una</td>
+                        <td>"El conserje que dirige a dónde va cada visitante"</td>
+                    </tr>
+                    <tr>
+                        <td><code>models/</code></td>
+                        <td>Estructura de tablas en base de datos</td>
+                        <td>"El plano de la bodega de datos"</td>
+                    </tr>
+                    <tr>
+                        <td><code>schemas/</code></td>
+                        <td>Define cómo deben verse los datos entrada/salida</td>
+                        <td>"El formato de los formularios oficiales"</td>
+                    </tr>
+                    <tr>
+                        <td><code>services/</code></td>
+                        <td>Lógica real (calcular, guardar, validar)</td>
+                        <td>"El trabajador que procesa la información"</td>
+                    </tr>
+                    <tr>
+                        <td><code>utils/</code></td>
+                        <td>Herramientas compartidas (auth, helpers)</td>
+                        <td>"La caja de herramientas común"</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="danger-box">
+                <strong>¿Por qué <code>__init__.py</code> es necesario?</strong>
+                <p>En Python, una carpeta solo se considera un <strong>paquete importable</strong> si contiene <code>__init__.py</code>. Aunque Python 3.3+ permite "namespace packages" sin él, es mejor práctica incluirlo.</p>
+                <p><strong>Sin él:</strong> <code>from app.routers import users</code> ❌ Error<br>
+                <strong>Con él:</strong> <code>from app.routers import users</code> ✅ Funciona</p>
+            </div>
+        </section>
+
+        <!-- MÓDULO 1 -->
+        <section id="modulo1" class="section-card success">
+            <h2>🚀 Módulo 1: Primeros Pasos con FastAPI</h2>
+            <p>Tu primera API funcional: conceptos fundamentales y código explicado línea por línea.</p>
+        </section>
+
+        <!-- CONCEPTOS CLAVE -->
+        <section id="conceptos" class="section-card">
+            <h2>🧠 Conceptos Fundamentales</h2>
+            
+            <h3>¿Qué es FastAPI?</h3>
+            <p>Framework web moderno y de alto rendimiento para construir APIs con Python 3.7+ basado en estándares abiertos:</p>
+            <ul>
+                <li><strong>OpenAPI</strong> (antes Swagger) para documentación automática</li>
+                <li><strong>JSON Schema</strong> para validación de datos</li>
+                <li><strong>OAuth2</strong> para autenticación</li>
+            </ul>
+
+            <h3>Características Clave</h3>
+            <div class="grid-2">
+                <div class="highlight-box">
+                    <strong>⚡ Velocidad</strong>
+                    <p>Uno de los frameworks Python más rápidos, comparable a NodeJS y Go.</p>
+                </div>
+                <div class="highlight-box">
+                    <strong>✅ Validación</strong>
+                    <p>Automática basada en type hints de Python (Pydantic).</p>
+                </div>
+                <div class="highlight-box">
+                    <strong>📝 Documentación</strong>
+                    <p>Genera docs interactivas automáticamente (Swagger UI, ReDoc).</p>
+                </div>
+                <div class="highlight-box">
+                    <strong>🔄 Asíncrono</strong>
+                    <p>Soporte nativo para async/await (ASGI).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CÓDIGO DETALLADO -->
+        <section id="codigo" class="section-card">
+            <h2>💻 Código Explicado Línea por Línea</h2>
+            
+            <h3>Paso 1: Importar FastAPI</h3>
+            <div class="code-block">
+<span class="keyword">from</span> fastapi <span class="keyword">import</span> FastAPI</div>
+
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Elemento</th>
+                        <th>Explicación</th>
+                    </tr>
+                    <tr>
+                        <td><code>from</code></td>
+                        <td>Importa desde un módulo/paquete específico</td>
+                    </tr>
+                    <tr>
+                        <td><code>fastapi</code></td>
+                        <td>El paquete instalado con pip</td>
+                    </tr>
+                    <tr>
+                        <td><code>import</code></td>
+                        <td>Trae un objeto específico al namespace actual</td>
+                    </tr>
+                    <tr>
+                        <td><code>FastAPI</code></td>
+                        <td><strong>Clase principal</strong> del framework - el "cerebro" de tu app</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h3>Paso 2: Crear Instancia de la Aplicación</h3>
+            <div class="code-block">
+<span class="comment"># Crear instancia de la aplicación</span>
+app = FastAPI(
+    title=<span class="string">"Mi Primera API"</span>,
+    description=<span class="string">"Curso FastAPI - Módulo 1"</span>,
+    version=<span class="string">"0.1.0"</span>
+)</div>
+
+            <h4>¿Qué es una "instancia"?</h4>
+            <p>En programación orientada a objetos:</p>
+            <ul>
+                <li><strong>Clase (FastAPI)</strong> = El molde (plano de una casa)</li>
+                <li><strong>Instancia (app)</strong> = El objeto real construido (la casa)</li>
+            </ul>
+
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Parámetro</th>
+                        <th>Qué hace</th>
+                        <th>Dónde aparece</th>
+                    </tr>
+                    <tr>
+                        <td><code>title</code></td>
+                        <td>Nombre de tu API</td>
+                        <td>Título en Swagger/ReDoc</td>
+                    </tr>
+                    <tr>
+                        <td><code>description</code></td>
+                        <td>Descripción larga</td>
+                        <td>Sección de introducción en docs</td>
+                    </tr>
+                    <tr>
+                        <td><code>version</code></td>
+                        <td>Versión semántica</td>
+                        <td>Control de cambios en documentación</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h3>Paso 3: Primer Endpoint (Hola Mundo)</h3>
+            <div class="code-block">
+<span class="comment"># Endpoint GET básico</span>
+<span class="keyword">@app</span>.get(<span class="string">"/"</span>)
+<span class="keyword">def</span> <span class="function">read_root</span>():
+    <span class="keyword">return</span> {<span class="string">"message"</span>: <span class="string">"¡Hola, FastAPI en Debian!"</span>}</div>
+
+            <h4>Desglose del Decorador <code>@app.get("/")</code></h4>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Elemento</th>
+                        <th>Significado</th>
+                    </tr>
+                    <tr>
+                        <td><code>@</code></td>
+                        <td><strong>Sintaxis de decorador</strong> - modifica la función que sigue</td>
+                    </tr>
+                    <tr>
+                        <td><code>app</code></td>
+                        <td>Tu instancia de FastAPI creada arriba</td>
+                    </tr>
+                    <tr>
+                        <td><code>.get</code></td>
+                        <td><strong>Método HTTP GET</strong> - lectura de datos</td>
+                    </tr>
+                    <tr>
+                        <td><code>("/")</code></td>
+                        <td><strong>Ruta/Path</strong> - URL relativa (<code>/</code> = raíz)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="analogy-box">
+                <strong>¿Qué es un decorador?</strong> Es una función que envuelve otra función, añadiendo comportamiento sin modificarla directamente. Es como ponerle un sello a un documento: el documento sigue siendo el mismo, pero ahora tiene funcionalidad adicional (estar registrado como ruta).
+            </div>
+
+            <h4>La función <code>read_root()</code></h4>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Elemento</th>
+                        <th>Significado</th>
+                    </tr>
+                    <tr>
+                        <td><code>def</code></td>
+                        <td>Define una función en Python</td>
+                    </tr>
+                    <tr>
+                        <td><code>read_root</code></td>
+                        <td>Nombre descriptivo (convención: qué hace)</td>
+                    </tr>
+                    <tr>
+                        <td><code>()</code></td>
+                        <td>Parámetros de entrada (vacío = no recibe nada)</td>
+                    </tr>
+                    <tr>
+                        <td><code>return</code></td>
+                        <td>Devuelve resultado al cliente</td>
+                    </tr>
+                    <tr>
+                        <td><code>{"message": "..."}</code></td>
+                        <td><strong>Diccionario Python</strong> → se convierte automáticamente a JSON</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Conversión automática JSON:</strong> FastAPI (a través de Starlette/Pydantic) automáticamente:
+                <ol>
+                    <li>Toma el diccionario Python <code>{"message": "Hola"}</code></li>
+                    <li>Lo serializa a JSON: <code>{"message": "Hola"}</code> (texto)</li>
+                    <li>Añade headers HTTP: <code>Content-Type: application/json</code></li>
+                    <li>Envía al navegador/cliente</li>
+                </ol>
+            </div>
+
+            <h3>Paso 4: Parámetros de Ruta (Path Parameters)</h3>
+            <div class="code-block">
+<span class="keyword">@app</span>.get(<span class="string">"/items/{item_id}"</span>)
+<span class="keyword">def</span> <span class="function">read_item</span>(item_id: <span class="keyword">int</span>):
+    <span class="keyword">return</span> {<span class="string">"item_id"</span>: item_id, <span class="string">"message"</span>: <span class="string">f"Item {item_id} encontrado"</span>}</div>
+
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Sintaxis</th>
+                        <th>Significado</th>
+                    </tr>
+                    <tr>
+                        <td><code>{item_id}</code></td>
+                        <td><strong>Placeholder</strong> en la URL - captura cualquier valor</td>
+                    </tr>
+                    <tr>
+                        <td><code>item_id: int</code></td>
+                        <td><strong>Type hint</strong> - indica que debe ser número entero</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h4>¿Cómo funciona la validación?</h4>
+            <ol>
+                <li>Usuario visita: <code>/items/42</code></li>
+                <li>FastAPI extrae <code>42</code> de la URL</li>
+                <li><strong>Intenta convertir a <code>int</code></strong> → 42 (éxito)</li>
+                <li>Pasa a la función como <code>item_id = 42</code></li>
+            </ol>
+
+            <div class="danger-box">
+                <strong>Si falla la validación:</strong> Si el usuario visita <code>/items/abc</code>:
+                <ul>
+                    <li>FastAPI intenta convertir "abc" a int</li>
+                    <li><strong>Falla</strong> → Devuelve error 422 automático:</li>
+                </ul>
+                <div class="code-block">
+{
+  <span class="string">"detail"</span>: [
+    {
+      <span class="string">"loc"</span>: [<span class="string">"path"</span>, <span class="string">"item_id"</span>],
+      <span class="string">"msg"</span>: <span class="string">"value is not a valid integer"</span>,
+      <span class="string">"type"</span>: <span class="string">"type_error.integer"</span>
+    }
+  ]
+}</div>
+                <p><strong>¡Sin escribir código de validación tú mismo!</strong></p>
+            </div>
+
+            <h3>Paso 5: Parámetros de Consulta (Query Parameters)</h3>
+            <div class="code-block">
+<span class="keyword">@app</span>.get(<span class="string">"/users/"</span>)
+<span class="keyword">def</span> <span class="function">read_users</span>(skip: <span class="keyword">int</span> = <span class="function">0</span>, limit: <span class="keyword">int</span> = <span class="function">10</span>):
+    <span class="keyword">return</span> {<span class="string">"skip"</span>: skip, <span class="string">"limit"</span>: limit, <span class="string">"users"</span>: []}</div>
+
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Elemento</th>
+                        <th>Significado</th>
+                    </tr>
+                    <tr>
+                        <td><code>skip: int = 0</code></td>
+                        <td>Parámetro opcional en URL <code>?skip=5</code>, default 0</td>
+                    </tr>
+                    <tr>
+                        <td><code>limit: int = 10</code></td>
+                        <td>Parámetro opcional en URL <code>?limit=20</code>, default 10</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h4>Diferencia Clave: Path vs Query</h4>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Sintaxis URL</th>
+                        <th>Uso típico</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Path</strong></td>
+                        <td><code>/items/42</code></td>
+                        <td>Identificadores obligatorios</td>
+                        <td>ID de recurso específico</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Query</strong></td>
+                        <td><code>/users/?skip=0&limit=10</code></td>
+                        <td>Filtros, paginación, opciones</td>
+                        <td>Búsquedas, paginación</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="highlight-box">
+                <strong>URL completa descompuesta:</strong> <code>http://localhost:8000/users/?skip=0&limit=5</code>
+                <ul>
+                    <li><code>http://</code> - Protocolo</li>
+                    <li><code>localhost</code> - Dominio (tu máquina)</li>
+                    <li><code>:8000</code> - Puerto</li>
+                    <li><code>/users/</code> - Ruta base</li>
+                    <li><code>?skip=0&limit=5</code> - <strong>Query string</strong> (parámetros)</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- EJECUCIÓN -->
+        <section id="ejecucion" class="section-card warning">
+            <h2>▶️ Ejecutar el Servidor</h2>
+            
+            <div class="code-block">
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000</div>
+
+            <h3>Desglose Completo</h3>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Parámetro</th>
+                        <th>Qué hace</th>
+                        <th>Caso de uso</th>
+                    </tr>
+                    <tr>
+                        <td><code>app.main:app</code></td>
+                        <td>Ruta al objeto aplicación: archivo <code>app/main.py</code>, variable <code>app</code></td>
+                        <td>Siempre requerido</td>
+                    </tr>
+                    <tr>
+                        <td><code>--reload</code></td>
+                        <td><strong>Hot reload</strong> - observa cambios y reinicia automáticamente</td>
+                        <td>Desarrollo local (nunca producción)</td>
+                    </tr>
+                    <tr>
+                        <td><code>--host 0.0.0.0</code></td>
+                        <td>Escucha en todas las interfaces de red</td>
+                        <td>Acceso desde red local (otros dispositivos)</td>
+                    </tr>
+                    <tr>
+                        <td><code>--port 8000</code></td>
+                        <td>Puerto TCP donde escucha</td>
+                        <td>8000 es convención para desarrollo web</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="danger-box">
+                <strong>⚠️ Peligro: --reload en producción</strong>
+                <div class="comparison">
+                    <div class="comparison-box before">
+                        <h4>Desarrollo ✅</h4>
+                        <ul>
+                            <li>Recarga automática útil</li>
+                            <li>Consumo CPU alto aceptable</li>
+                            <li>Menor riesgo de seguridad</li>
+                        </ul>
+                    </div>
+                    <div class="comparison-box after">
+                        <h4>Producción ❌</h4>
+                        <ul>
+                            <li>Inestabilidad al reiniciar</li>
+                            <li>Consumo innecesario de recursos</li>
+                            <li>Mayor superficie de ataque</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TESTING -->
+        <section id="testing" class="section-card info">
+            <h2>🧪 Probar la API</h2>
+            
+            <h3>Método 1: Navegador</h3>
+            <p>Abre <code>http://localhost:8000/</code> directamente.</p>
+
+            <h3>Método 2: curl (Terminal)</h3>
+            <div class="code-block">
+<span class="comment"># Verificar que funciona</span>
+curl http://localhost:8000/
+
+<span class="comment"># Probar parámetro de ruta</span>
+curl http://localhost:8000/items/42
+
+<span class="comment"># Probar parámetros de consulta (comillas necesarias por el &)</span>
+curl <span class="string">"http://localhost:8000/users/?skip=0&limit=5"</span></div>
+
+            <div class="highlight-box">
+                <strong>¿Por qué comillas en la última?</strong> El carácter <code>&</code> en bash significa "ejecutar en background". Las comillas protegen la URL para que se interprete como texto literal.
+            </div>
+
+            <h3>📚 Documentación Automática</h3>
+            <p>FastAPI genera dos interfaces automáticamente:</p>
+            
+            <div class="grid-2">
+                <div class="highlight-box">
+                    <h4>Swagger UI</h4>
+                    <p><code>http://localhost:8000/docs</code></p>
+                    <p>Interactiva, permite probar endpoints desde el navegador.</p>
+                </div>
+                <div class="highlight-box">
+                    <h4>ReDoc</h4>
+                    <p><code>http://localhost:8000/redoc</code></p>
+                    <p>Más limpia y visual, mejor para leer documentación.</p>
+                </div>
+            </div>
+
+            <h3>¿Cómo se genera?</h3>
+            <p>FastAPI inspecciona en tiempo de ejecución:</p>
+            <ol>
+                <li>Tus <strong>type hints</strong> (<code>item_id: int</code>) → sabe qué tipo espera</li>
+                <li>Tus <strong>modelos Pydantic</strong> → genera schemas JSON</li>
+                <li>Tus <strong>docstrings</strong> → usa como descripción</li>
+                <li>Tus <strong>códigos de estado</strong> → documenta respuestas posibles</li>
+            </ol>
+        </section>
+
+        <!-- RESUMEN -->
+        <section class="section-card success">
+            <h2>🎯 Resumen de Conceptos Clave</h2>
+            
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Concepto</th>
+                        <th>Definición Simple</th>
+                        <th>Importancia</th>
+                    </tr>
+                    <tr>
+                        <td><strong>FastAPI</strong></td>
+                        <td>Framework web moderno para Python</td>
+                        <td>Velocidad, validación automática, async</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ASGI</strong></td>
+                        <td>Protocolo asíncrono para servidores Python</td>
+                        <td>Miles de requests concurrentes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Uvicorn</strong></td>
+                        <td>Servidor ASGI de alto rendimiento</td>
+                        <td>Ejecuta tu código eficientemente</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Decorador</strong></td>
+                        <td>Función que modifica otra (<code>@app.get</code>)</td>
+                        <td>Registra rutas de forma elegante</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Type hints</strong></td>
+                        <td>Anotaciones de tipo (<code>: int</code>, <code>-> dict</code>)</td>
+                        <td>Validación automática, autocompletado IDE</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Path params</strong></td>
+                        <td>Variables en URL (<code>/items/{id}</code>)</td>
+                        <td>Identificar recursos específicos</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Query params</strong></td>
+                        <td>Variables después de <code>?</code> (<code>?skip=0</code>)</td>
+                        <td>Filtrar, paginar, opciones</td>
+                    </tr>
+                    <tr>
+                        <td><strong>JSON</strong></td>
+                        <td>JavaScript Object Notation</td>
+                        <td>Estándar universal para APIs modernas</td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>📱 Curso FastAPI - Optimizado para estudio en móvil</p>
+            <p>Generado el 12 de abril de 2026</p>
+        </footer>
+
+    </div>
+
+    <script>
+        function toggleNav() {
+            const nav = document.getElementById('navMenu');
+            nav.classList.toggle('active');
+        }
+        
+        // Cerrar menú al hacer click fuera
+        document.addEventListener('click', function(e) {
+            const nav = document.getElementById('navMenu');
+            const toggle = document.querySelector('.nav-toggle');
+            if (!nav.contains(e.target) && !toggle.contains(e.target)) {
+                nav.classList.remove('active');
+            }
+        });
+    </script>
+
+</body>
+</html>
